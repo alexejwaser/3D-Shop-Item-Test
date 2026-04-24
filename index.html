@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AlpineRide – Ski & Snowboard Shop</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      :root {
+        --bg:       #0d0f14;
+        --surface:  #161a22;
+        --border:   #2a2f3d;
+        --accent:   #4f9cf9;
+        --accent2:  #a78bfa;
+        --text:     #e8eaf0;
+        --muted:    #7a8099;
+        --radius:   12px;
+      }
+
+      body {
+        font-family: system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+      }
+
+      /* ── NAV ── */
+      nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 48px;
+        height: 64px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      .nav-logo {
+        font-size: 1.25rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        color: var(--accent);
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 32px;
+        list-style: none;
+      }
+
+      .nav-links a {
+        text-decoration: none;
+        color: var(--muted);
+        font-size: 0.9rem;
+        transition: color 0.2s;
+      }
+
+      .nav-links a:hover { color: var(--text); }
+
+      .nav-actions {
+        display: flex;
+        gap: 12px;
+      }
+
+      .btn {
+        padding: 8px 20px;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        font-size: 0.875rem;
+        font-weight: 600;
+        transition: opacity 0.2s;
+      }
+
+      .btn:hover { opacity: 0.85; }
+
+      .btn-ghost {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--text);
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        color: #fff;
+      }
+
+      /* ── HERO ── */
+      .hero {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        gap: 48px;
+        padding: 80px 48px;
+        max-width: 1280px;
+        margin: 0 auto;
+      }
+
+      .hero-text h1 {
+        font-size: clamp(2rem, 5vw, 3.5rem);
+        font-weight: 800;
+        line-height: 1.1;
+        margin-bottom: 16px;
+      }
+
+      .hero-text h1 span {
+        background: linear-gradient(90deg, var(--accent), var(--accent2));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .hero-text p {
+        color: var(--muted);
+        font-size: 1.05rem;
+        line-height: 1.6;
+        margin-bottom: 32px;
+        max-width: 420px;
+      }
+
+      .hero-ctas {
+        display: flex;
+        gap: 12px;
+      }
+
+      /* ── 3D VIEWER CONTAINER ── */
+      .viewer-wrapper {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        aspect-ratio: 4/5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* Placeholder — wird durch das 3D-Element ersetzt */
+      .viewer-placeholder {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        color: var(--muted);
+        font-size: 0.85rem;
+        pointer-events: none;
+      }
+
+      .viewer-placeholder svg {
+        opacity: 0.35;
+      }
+
+      .viewer-badge {
+        position: absolute;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(255,255,255,0.06);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 4px 14px;
+        font-size: 0.75rem;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
+      /* ── FEATURES ── */
+      .features {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 64px 48px;
+      }
+
+      .section-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 12px;
+      }
+
+      .section-title {
+        font-size: clamp(1.5rem, 3vw, 2.25rem);
+        font-weight: 700;
+        margin-bottom: 40px;
+      }
+
+      .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+      }
+
+      .feature-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 28px;
+      }
+
+      .feature-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 16px;
+        font-size: 1.25rem;
+      }
+
+      .feature-card h3 {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+
+      .feature-card p {
+        color: var(--muted);
+        font-size: 0.875rem;
+        line-height: 1.55;
+      }
+
+      /* ── PRODUCTS ── */
+      .products {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 48px 80px;
+      }
+
+      .product-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+      }
+
+      .product-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+        cursor: pointer;
+        transition: border-color 0.2s, transform 0.2s;
+      }
+
+      .product-card:hover {
+        border-color: var(--accent);
+        transform: translateY(-4px);
+      }
+
+      .product-thumb {
+        background: var(--border);
+        aspect-ratio: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--muted);
+        font-size: 0.75rem;
+      }
+
+      .product-info {
+        padding: 16px;
+      }
+
+      .product-info h4 {
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+
+      .product-info .price {
+        color: var(--accent);
+        font-size: 0.875rem;
+        font-weight: 700;
+      }
+
+      /* ── FOOTER ── */
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 32px 48px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--muted);
+        font-size: 0.8rem;
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- ── NAVIGATION ── -->
+    <nav>
+      <span class="nav-logo">AlpineRide</span>
+      <ul class="nav-links">
+        <li><a href="#">Skis</a></li>
+        <li><a href="#">Snowboards</a></li>
+        <li><a href="#">Boots</a></li>
+        <li><a href="#">Zubehör</a></li>
+        <li><a href="#">Sale</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="btn btn-ghost">Anmelden</button>
+        <button class="btn btn-primary">Warenkorb (0)</button>
+      </div>
+    </nav>
+
+    <!-- ── HERO ── -->
+    <section class="hero">
+      <div class="hero-text">
+        <h1>Dein nächster<br><span>Powder Day</span><br>beginnt hier.</h1>
+        <p>Entdecke Premium-Skis und Snowboards – interaktiv in 3D konfigurierbar. Drehe, zoome und finde dein perfektes Setup.</p>
+        <div class="hero-ctas">
+          <button class="btn btn-primary">Jetzt entdecken</button>
+          <button class="btn btn-ghost">Alle Produkte</button>
+        </div>
+      </div>
+
+      <!-- 3D VIEWER — hier kommt das Orbit-Element rein -->
+      <div class="viewer-wrapper" id="ski-viewer">
+        <!-- PLACEHOLDER: Wird durch <model-viewer> oder Three.js Canvas ersetzt -->
+        <div class="viewer-placeholder">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+          <span>3D Ski Viewer</span>
+          <span style="font-size:0.75rem">← Orbit-Element hier einfügen</span>
+        </div>
+        <div class="viewer-badge">🖱 Ziehen zum Drehen &nbsp;·&nbsp; Scrollen zum Zoomen</div>
+      </div>
+    </section>
+
+    <!-- ── FEATURES ── -->
+    <section class="features">
+      <p class="section-label">Warum AlpineRide?</p>
+      <h2 class="section-title">Alles für den perfekten Hang.</h2>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🏔</div>
+          <h3>3D Produktansicht</h3>
+          <p>Jeden Ski und jedes Snowboard interaktiv in 3D begutachten – kein Raten mehr beim Online-Kauf.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <h3>Experten-Beratung</h3>
+          <p>Unser Team hilft dir, das richtige Setup für dein Level und deinen Fahrstil zu finden.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🚚</div>
+          <h3>Gratis Lieferung</h3>
+          <p>Kostenloser Versand ab 150 € – direkt zur Piste oder nach Hause geliefert.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PRODUKTE ── -->
+    <section class="products">
+      <p class="section-label">Bestseller</p>
+      <h2 class="section-title">Unsere Top-Picks dieser Saison.</h2>
+      <div class="product-grid">
+        <div class="product-card">
+          <div class="product-thumb">Produktbild</div>
+          <div class="product-info">
+            <h4>Freeride Ski Pro 180</h4>
+            <span class="price">€ 549</span>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="product-thumb">Produktbild</div>
+          <div class="product-info">
+            <h4>Alpine Carver 165</h4>
+            <span class="price">€ 389</span>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="product-thumb">Produktbild</div>
+          <div class="product-info">
+            <h4>Powder Board 155</h4>
+            <span class="price">€ 469</span>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="product-thumb">Produktbild</div>
+          <div class="product-info">
+            <h4>Park Snowboard 148</h4>
+            <span class="price">€ 329</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── FOOTER ── -->
+    <footer>
+      <span>© 2026 AlpineRide GmbH</span>
+      <span>Impressum · Datenschutz · AGB</span>
+    </footer>
+
+  </body>
+</html>
