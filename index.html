@@ -4,6 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>AlpineRide – Ski & Snowboard Shop</title>
+
+    <!-- model-viewer: Google's Web Component für interaktive 3D-Modelle -->
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+
     <style>
       *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -126,46 +130,161 @@
         gap: 12px;
       }
 
-      /* ── 3D VIEWER CONTAINER ── */
+      /* ── VIEWER PANEL ── */
+      .viewer-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
       .viewer-wrapper {
         background: var(--surface);
         border: 1px solid var(--border);
         border-radius: var(--radius);
         aspect-ratio: 4/5;
-        display: flex;
-        align-items: center;
-        justify-content: center;
         position: relative;
         overflow: hidden;
       }
 
-      /* Placeholder — wird durch das 3D-Element ersetzt */
-      .viewer-placeholder {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 12px;
-        color: var(--muted);
-        font-size: 0.85rem;
-        pointer-events: none;
+      model-viewer {
+        width: 100%;
+        height: 100%;
+        display: block;
+        --poster-color: transparent;
+        background: transparent;
+        transition: opacity 0.3s ease;
       }
 
-      .viewer-placeholder svg {
-        opacity: 0.35;
+      model-viewer.switching {
+        opacity: 0;
+      }
+
+      /* Fortschrittsbalken beim Laden */
+      model-viewer::part(default-progress-bar) {
+        background: linear-gradient(90deg, var(--accent), var(--accent2));
+        height: 2px;
       }
 
       .viewer-badge {
         position: absolute;
-        bottom: 16px;
+        bottom: 14px;
         left: 50%;
         transform: translateX(-50%);
-        background: rgba(255,255,255,0.06);
+        background: rgba(13, 15, 20, 0.75);
+        backdrop-filter: blur(8px);
         border: 1px solid var(--border);
         border-radius: 20px;
-        padding: 4px 14px;
-        font-size: 0.75rem;
+        padding: 5px 14px;
+        font-size: 0.72rem;
         color: var(--muted);
         white-space: nowrap;
+        pointer-events: none;
+      }
+
+      /* ── PRODUKT-INFOZEILE ── */
+      .viewer-info-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 0 2px;
+        min-height: 40px;
+      }
+
+      .viewer-info-name {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--text);
+        transition: opacity 0.2s;
+      }
+
+      .viewer-info-category {
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin-top: 3px;
+      }
+
+      .viewer-info-price {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--accent);
+        transition: opacity 0.2s;
+      }
+
+      /* ── PRODUKT-TABS ── */
+      .product-selector {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+
+      .product-tab {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 8px;
+        cursor: pointer;
+        text-align: left;
+        transition: border-color 0.2s, background 0.2s;
+      }
+
+      .product-tab:hover {
+        border-color: var(--accent);
+      }
+
+      .product-tab.active {
+        border-color: var(--accent);
+        background: rgba(79, 156, 249, 0.08);
+      }
+
+      .product-tab-name {
+        display: block;
+        font-size: 0.68rem;
+        font-weight: 600;
+        color: var(--text);
+        line-height: 1.35;
+      }
+
+      .product-tab-price {
+        display: block;
+        font-size: 0.68rem;
+        font-weight: 700;
+        color: var(--accent);
+        margin-top: 5px;
+      }
+
+      /* ── DATENBANKSTATUS ── */
+      .db-status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.68rem;
+        color: var(--muted);
+        padding: 0 2px;
+      }
+
+      .db-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #4ade80;
+        box-shadow: 0 0 7px #4ade80aa;
+        flex-shrink: 0;
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50%       { opacity: 0.4; }
+      }
+
+      .db-status code {
+        font-family: 'SF Mono', 'Fira Code', monospace;
+        font-size: 0.65rem;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--border);
+        padding: 1px 6px;
+        border-radius: 4px;
+        color: var(--accent2);
       }
 
       /* ── FEATURES ── */
@@ -321,19 +440,46 @@
         </div>
       </div>
 
-      <!-- 3D VIEWER — hier kommt das Orbit-Element rein -->
-      <div class="viewer-wrapper" id="ski-viewer">
-        <!-- PLACEHOLDER: Wird durch <model-viewer> oder Three.js Canvas ersetzt -->
-        <div class="viewer-placeholder">
-          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-            <path d="M2 17l10 5 10-5"/>
-            <path d="M2 12l10 5 10-5"/>
-          </svg>
-          <span>3D Ski Viewer</span>
-          <span style="font-size:0.75rem">← Orbit-Element hier einfügen</span>
+      <!-- ── 3D VIEWER PANEL ── -->
+      <div class="viewer-panel">
+
+        <!-- 3D Canvas -->
+        <div class="viewer-wrapper" id="ski-viewer">
+          <model-viewer
+            id="product-viewer"
+            alt="Interaktive 3D-Produktansicht"
+            auto-rotate
+            auto-rotate-delay="2500"
+            rotation-per-second="18deg"
+            camera-controls
+            shadow-intensity="1"
+            shadow-softness="0.9"
+            exposure="1"
+          ></model-viewer>
+
+          <div class="viewer-badge">🖱 Ziehen &nbsp;·&nbsp; Scrollen &nbsp;·&nbsp; Doppelklick zum Zurücksetzen</div>
         </div>
-        <div class="viewer-badge">🖱 Ziehen zum Drehen &nbsp;·&nbsp; Scrollen zum Zoomen</div>
+
+        <!-- Aktives Produkt: Name & Preis -->
+        <div class="viewer-info-bar">
+          <div>
+            <div class="viewer-info-name" id="viewer-name">–</div>
+            <div class="viewer-info-category" id="viewer-category">–</div>
+          </div>
+          <div class="viewer-info-price" id="viewer-price">–</div>
+        </div>
+
+        <!-- Produkt-Tabs: werden per JS aus dem Produkt-Array (= DB-Platzhalter) gebaut -->
+        <div class="product-selector" id="product-selector"></div>
+
+        <!-- Datenbankverbindung: Platzhalter-Indikator -->
+        <div class="db-status">
+          <span class="db-dot"></span>
+          <span>Produkte geladen via</span>
+          <code>GET /api/v1/products?featured=true</code>
+          <span style="opacity:.5">(Platzhalter)</span>
+        </div>
+
       </div>
     </section>
 
@@ -401,6 +547,120 @@
       <span>© 2026 AlpineRide GmbH</span>
       <span>Impressum · Datenschutz · AGB</span>
     </footer>
+
+    <script>
+      // ════════════════════════════════════════════════════════════════════════
+      //  DATENBANK-PLATZHALTER
+      //  In der echten App würde hier ein API-Aufruf stehen, z. B.:
+      //    const res  = await fetch('/api/v1/products?featured=true');
+      //    const data = await res.json();
+      //  Das Produkt-Objekt hat dann eine modelUrl, die auf eine .glb-Datei
+      //  in einem Asset-CDN oder Objekt-Speicher (S3, Cloudflare R2, …) zeigt.
+      // ════════════════════════════════════════════════════════════════════════
+
+      const PRODUCTS = [
+        {
+          id:           "freeride-ski-pro-180",
+          name:         "Freeride Ski Pro 180",
+          category:     "Freeride · Ski",
+          price:        "€ 549",
+          // Platzhalter-Modell — ersetzen mit: /api/v1/assets/freeride-ski-pro-180.glb
+          modelUrl:     "https://modelviewer.dev/shared-assets/models/Astronaut.glb",
+          cameraOrbit:  "45deg 80deg 2.5m",
+          description:  "Optimiert für Tiefschnee und steile Hänge."
+        },
+        {
+          id:           "alpine-carver-165",
+          name:         "Alpine Carver 165",
+          category:     "Carving · Ski",
+          price:        "€ 389",
+          modelUrl:     "https://modelviewer.dev/shared-assets/models/Astronaut.glb",
+          cameraOrbit:  "0deg 75deg 3m",
+          description:  "Präzise Kurvenführung für präparierte Pisten."
+        },
+        {
+          id:           "powder-board-155",
+          name:         "Powder Board 155",
+          category:     "Freeride · Snowboard",
+          price:        "€ 469",
+          modelUrl:     "https://modelviewer.dev/shared-assets/models/Astronaut.glb",
+          cameraOrbit:  "-30deg 70deg 2m",
+          description:  "Für Powder-Jäger und Backcountry-Abenteuer."
+        },
+        {
+          id:           "park-snowboard-148",
+          name:         "Park Snowboard 148",
+          category:     "Freestyle · Snowboard",
+          price:        "€ 329",
+          modelUrl:     "https://modelviewer.dev/shared-assets/models/Astronaut.glb",
+          cameraOrbit:  "20deg 85deg 2.5m",
+          description:  "Dein Board für Tricks und Park-Sessions."
+        }
+      ];
+
+      // Simuliert einen asynchronen Datenbankaufruf.
+      // In der echten App: const products = await fetch(...).then(r => r.json());
+      async function fetchProducts() {
+        return new Promise(resolve => setTimeout(() => resolve(PRODUCTS), 0));
+      }
+
+      // ────────────────────────────────────────────────────────────────────────
+
+      const viewer   = document.getElementById('product-viewer');
+      const nameEl   = document.getElementById('viewer-name');
+      const catEl    = document.getElementById('viewer-category');
+      const priceEl  = document.getElementById('viewer-price');
+      const selector = document.getElementById('product-selector');
+
+      let activeId = null;
+
+      function loadProduct(product) {
+        if (activeId === product.id) return;
+        activeId = product.id;
+
+        // Überblende das Modell beim Wechsel
+        viewer.classList.add('switching');
+
+        setTimeout(() => {
+          viewer.src          = product.modelUrl;
+          viewer.cameraOrbit  = product.cameraOrbit;
+          nameEl.textContent  = product.name;
+          catEl.textContent   = product.category;
+          priceEl.textContent = product.price;
+          viewer.classList.remove('switching');
+        }, 280);
+
+        // Aktiven Tab hervorheben
+        selector.querySelectorAll('.product-tab').forEach(tab => {
+          tab.classList.toggle('active', tab.dataset.id === product.id);
+        });
+      }
+
+      function buildProductTab(product) {
+        const btn = document.createElement('button');
+        btn.className        = 'product-tab';
+        btn.dataset.id       = product.id;
+        btn.setAttribute('aria-label', `${product.name} anzeigen`);
+        btn.innerHTML = `
+          <span class="product-tab-name">${product.name}</span>
+          <span class="product-tab-price">${product.price}</span>
+        `;
+        btn.addEventListener('click', () => loadProduct(product));
+        return btn;
+      }
+
+      async function initViewer() {
+        const products = await fetchProducts();
+
+        // Tabs bauen
+        products.forEach(p => selector.appendChild(buildProductTab(p)));
+
+        // Erstes Produkt laden
+        loadProduct(products[0]);
+      }
+
+      initViewer();
+    </script>
 
   </body>
 </html>
